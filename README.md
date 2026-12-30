@@ -75,7 +75,7 @@ flowchart LR
 
 ## Outils
 
-SQL (BigQuery) · dbt · n8n · Python · Looker Studio
+SQL (BigQuery) · dbt · n8n · Looker Studio
 
 ## Auteur
 
