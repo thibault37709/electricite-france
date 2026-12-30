@@ -2,7 +2,7 @@
 
 Chaque hiver, la question revient : le réseau électrique français va-t-il tenir ? Ce projet mesure le nombre de jours où il est réellement sous tension, et son évolution depuis 2012.
 
-Projet individuel réalisé pendant le bootcamp Data Analyst & IA de La Capsule (2026). Ce dépôt en présente la méthode, le modèle SQL principal et les résultats.
+Projet individuel réalisé pendant le bootcamp Data Analyst & IA de La Capsule (2026). Ce dépôt en présente la méthode, le code SQL et les résultats.
 
 **[Ouvrir le rapport interactif](https://datastudio.google.com/reporting/ec4ac567-d7bf-462e-8944-3e82e6541be3)** · **[Voir la présentation du projet](https://quaint-moose-a7e.notion.site/lectricit-en-France-Un-r-seau-sous-tension-l-hiver-toujours-en-alerte-4432b9bb930a80918e25cbd0330150a6)**
 
@@ -54,10 +54,10 @@ flowchart LR
 
 | Couche | Modèle | Rôle |
 |---|---|---|
-| Préparation | `stg_co2mix_tr` | Données en temps réel : conversion des colonnes (toutes importées en texte), renommage, retrait des lignes sans date ou sans consommation, des tests d'import et des doublons |
-| Préparation | `stg_co2mix_h` | Données consolidées : mêmes conversions, retrait des relevés des minutes 15 et 45 (sans consommation) et des doublons |
-| Préparation | `stg_ecowatt_n` | Nouvel indice Écowatt : renommage, retrait des tests d'import, résumé de chaque journée en nombre d'heures par niveau d'alerte |
-| Préparation | `stg_ecowatt_a` | Ancien indice Écowatt : renommage, retrait des lignes sans date et des doublons |
+| Préparation | [`stg_co2mix_tr`](models/staging/stg_co2mix_tr.sql) | Données en temps réel : conversion des colonnes (toutes importées en texte), renommage, retrait des lignes sans date ou sans consommation, des tests d'import et des doublons |
+| Préparation | [`stg_co2mix_h`](models/staging/stg_co2mix_h.sql) | Données consolidées : mêmes conversions, retrait des relevés des minutes 15 et 45 (sans consommation) et des doublons |
+| Préparation | [`stg_ecowatt_n`](models/staging/stg_ecowatt_n.sql) | Nouvel indice Écowatt : renommage, retrait des tests d'import, résumé de chaque journée en nombre d'heures par niveau d'alerte |
+| Préparation | [`stg_ecowatt_a`](models/staging/stg_ecowatt_a.sql) | Ancien indice Écowatt : renommage, retrait des lignes sans date et des doublons |
 | Intermédiaire | [`int_co2mix`](models/intermediate/int_co2mix.sql) | Réunion des deux sources éCO2mix et passage à une ligne par heure : maximum pour la consommation et le thermique fossile (fioul, charbon et gaz), moyenne pour les autres mesures |
 | Finale | `mart_ecowatt_jour` | Réunion des deux indices Écowatt et repérage des jours d'alerte : au moins 6 régions au niveau 3 pour l'ancien, couleur du jour de niveau 2 ou plus pour le nouveau |
 | Finale | [`mart_tension_heure`](models/marts/mart_tension_heure.sql) | Calcul des seuils et repérage des heures en tension |
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Contenu du dépôt
 
-- [`models/marts/mart_tension_heure.sql`](models/marts/mart_tension_heure.sql) : le modèle dbt qui calcule les seuils et repère les heures en tension, au cœur du projet
+- `models/` : les modèles dbt, dont [`mart_tension_heure`](models/marts/mart_tension_heure.sql), qui calcule les seuils et repère les heures en tension
 - `rapport_electricite_france.pdf` : le rapport au format PDF
 - `images/` : l'aperçu du rapport affiché ci-dessus
 

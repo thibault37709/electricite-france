@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: electricite_france
+    description: Données brutes stockées dans BigQuery
+    tables:
+      - name: mix_h
+        description: Données éCO2mix consolidées
+      - name: raw_mix_tr
+        description: Données éCO2mix en temps réel, importées avec n8n toutes les 30 minutes
+      - name: raw_ecowatt_a
+        description: Ancien indice Écowatt, du 16 novembre 2020 au 31 août 2022
+      - name: raw_ecowatt_n
+        description: Nouvel indice Écowatt, depuis le 1er septembre 2022, importé avec n8n une fois par jour
