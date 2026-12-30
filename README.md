@@ -2,7 +2,7 @@
 
 Chaque hiver, la question revient : le réseau électrique français va-t-il tenir ? Ce projet mesure le nombre de jours où il est réellement sous tension, et son évolution depuis 2012.
 
-Projet individuel réalisé pendant le bootcamp Data Analyst & IA de La Capsule (2026). Ce dépôt en présente la méthode et les résultats.
+Projet individuel réalisé pendant le bootcamp Data Analyst & IA de La Capsule (2026). Ce dépôt en présente la méthode, le modèle SQL principal et les résultats.
 
 **[Ouvrir le rapport interactif](https://datastudio.google.com/reporting/ec4ac567-d7bf-462e-8944-3e82e6541be3)** · **[Voir la présentation du projet](https://quaint-moose-a7e.notion.site/lectricit-en-France-Un-r-seau-sous-tension-l-hiver-toujours-en-alerte-4432b9bb930a80918e25cbd0330150a6)**
 
@@ -20,7 +20,7 @@ Projet individuel réalisé pendant le bootcamp Data Analyst & IA de La Capsule 
 
 Faute de définition publique du « jour en tension », j'ai construit la mienne à partir de seuils statistiques.
 
-Une **heure** est en tension si la consommation atteint au moins le 95e percentile (environ 79,8 GW) **et** si au moins une de ces conditions est remplie :
+Une **heure** est en tension si la consommation atteint au moins le 95e percentile des heures d'hiver (environ 79,8 GW) **et** si au moins une de ces conditions est remplie :
 
 - le recours au thermique fossile est élevé (au moins le 90e percentile des heures d'hiver) ;
 - la France importe plus d'électricité qu'elle n'en exporte.
@@ -60,7 +60,7 @@ flowchart LR
 | Préparation | `stg_ecowatt_a` | Ancien indice Écowatt : renommage, retrait des lignes sans date et des doublons |
 | Intermédiaire | `int_co2mix` | Réunion des deux sources éCO2mix et passage à une ligne par heure : maximum pour la consommation et le thermique fossile (fioul, charbon et gaz), moyenne pour les autres mesures |
 | Finale | `mart_ecowatt_jour` | Réunion des deux indices Écowatt et repérage des jours d'alerte : au moins 6 régions au niveau 3 pour l'ancien, couleur du jour de niveau 2 ou plus pour le nouveau |
-| Finale | `mart_tension_heure` | Calcul des seuils et repérage des heures en tension |
+| Finale | [`mart_tension_heure`](models/marts/mart_tension_heure.sql) | Calcul des seuils et repérage des heures en tension |
 | Finale | `mart_comparaison_alerte_tension` | Comparaison entre les tensions mesurées et les alertes Écowatt |
 
 ## Limites
@@ -70,6 +70,7 @@ flowchart LR
 
 ## Contenu du dépôt
 
+- [`models/marts/mart_tension_heure.sql`](models/marts/mart_tension_heure.sql) : le modèle dbt qui calcule les seuils et repère les heures en tension, au cœur du projet
 - `rapport_electricite_france.pdf` : le rapport au format PDF
 - `images/` : l'aperçu du rapport affiché ci-dessus
 
