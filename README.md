@@ -29,15 +29,33 @@ Un **jour** est en tension dès qu'il compte au moins une heure en tension.
 
 ## Données
 
-- **Source** : ODRE (Open Data Réseaux Énergies), consommation et production heure par heure
+- **Consommation et production** : données éCO2mix consolidées et en temps réel (ODRE, Open Data Réseaux Énergies)
+- **Alertes** : historique de l'ancien indice Écowatt (du 16 novembre 2020 au 31 août 2022) et du nouveau (depuis le 1er septembre 2022)
 - **Période** : du 1er janvier 2012 au 22 novembre 2026
 - **Périmètre** : les hivers, du 1er novembre au 31 mars
 
-## Démarche
+## De la collecte au rapport
 
-1. Préparation des données en Python
-2. Calcul des seuils, puis des heures et des jours en tension, en SQL dans BigQuery
-3. Restitution dans un rapport interactif Looker Studio
+```mermaid
+flowchart LR
+    A[éCO2mix<br/>Écowatt] --> B[n8n<br/>collecte]
+    B --> C[(BigQuery<br/>données brutes)]
+    A -->|historique| C
+    C --> D[dbt<br/>nettoyage]
+    D --> E[Looker Studio<br/>rapport]
+```
+
+1. **Collecte avec n8n** : import des nouvelles données éCO2mix toutes les 30 minutes, et de l'indice Écowatt de la veille une fois par jour.
+2. **Stockage dans BigQuery** : quatre tables de données brutes.
+3. **Nettoyage avec dbt**, dans des vues de préparation (*staging*) :
+
+| Vue | Principales transformations |
+|---|---|
+| `stg_co2mix_tr` (temps réel) | Conversion des colonnes, toutes importées en texte ; colonnes renommées et triées ; retrait des lignes sans date ou sans consommation, des tests d'import et des doublons |
+| `stg_co2mix_h` (historique consolidé) | Mêmes conversions ; retrait des relevés des minutes 15 et 45, sans consommation ; suppression des doublons |
+| `stg_ecowatt_n` (nouvel indice Écowatt) | Colonnes renommées ; retrait des tests d'import ; résumé de chaque journée en nombre d'heures par niveau d'alerte |
+
+4. **Restitution dans Looker Studio** : rapport interactif.
 
 ## Limites
 
@@ -51,7 +69,7 @@ Un **jour** est en tension dès qu'il compte au moins une heure en tension.
 
 ## Outils
 
-SQL (BigQuery) · Python · Looker Studio
+SQL (BigQuery) · dbt · n8n · Python · Looker Studio
 
 ## Auteur
 
