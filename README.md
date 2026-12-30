@@ -59,9 +59,9 @@ flowchart LR
 | Préparation | [`stg_ecowatt_n`](models/staging/stg_ecowatt_n.sql) | Nouvel indice Écowatt : renommage, retrait des tests d'import, résumé de chaque journée en nombre d'heures par niveau d'alerte |
 | Préparation | [`stg_ecowatt_a`](models/staging/stg_ecowatt_a.sql) | Ancien indice Écowatt : renommage, retrait des lignes sans date et des doublons |
 | Intermédiaire | [`int_co2mix`](models/intermediate/int_co2mix.sql) | Réunion des deux sources éCO2mix et passage à une ligne par heure : maximum pour la consommation et le thermique fossile (fioul, charbon et gaz), moyenne pour les autres mesures |
-| Finale | `mart_ecowatt_jour` | Réunion des deux indices Écowatt et repérage des jours d'alerte : au moins 6 régions au niveau 3 pour l'ancien, couleur du jour de niveau 2 ou plus pour le nouveau |
+| Finale | [`mart_ecowatt_jour`](models/marts/mart_ecowatt_jour.sql) | Réunion des deux indices Écowatt et repérage des jours d'alerte : au moins 6 régions au niveau 3 pour l'ancien, couleur du jour de niveau 2 ou plus pour le nouveau |
 | Finale | [`mart_tension_heure`](models/marts/mart_tension_heure.sql) | Calcul des seuils et repérage des heures en tension |
-| Finale | `mart_comparaison_alerte_tension` | Comparaison entre les tensions mesurées et les alertes Écowatt |
+| Finale | [`mart_comparaison_alerte_tension`](models/marts/mart_comparaison_alerte_tension.sql) | Passage des heures aux jours en tension, puis comparaison avec les alertes Écowatt |
 
 ## Limites
 
