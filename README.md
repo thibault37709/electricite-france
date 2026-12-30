@@ -41,21 +41,27 @@ flowchart LR
     A[éCO2mix<br/>Écowatt] --> B[n8n<br/>collecte]
     B --> C[(BigQuery<br/>données brutes)]
     A -->|historique| C
-    C --> D[dbt<br/>nettoyage]
+    C --> D[dbt<br/>transformation]
     D --> E[Looker Studio<br/>rapport]
 ```
 
 1. **Collecte avec n8n** : import des nouvelles données éCO2mix toutes les 30 minutes, et de l'indice Écowatt de la veille une fois par jour.
 2. **Stockage dans BigQuery** : quatre tables de données brutes.
-3. **Nettoyage avec dbt**, dans des vues de préparation (*staging*) :
-
-| Vue | Principales transformations |
-|---|---|
-| `stg_co2mix_tr` (temps réel) | Conversion des colonnes, toutes importées en texte ; colonnes renommées et triées ; retrait des lignes sans date ou sans consommation, des tests d'import et des doublons |
-| `stg_co2mix_h` (historique consolidé) | Mêmes conversions ; retrait des relevés des minutes 15 et 45, sans consommation ; suppression des doublons |
-| `stg_ecowatt_n` (nouvel indice Écowatt) | Colonnes renommées ; retrait des tests d'import ; résumé de chaque journée en nombre d'heures par niveau d'alerte |
-
+3. **Transformation avec dbt**, en trois couches (détail ci-dessous).
 4. **Restitution dans Looker Studio** : rapport interactif.
+
+### Les modèles dbt
+
+| Couche | Modèle | Rôle |
+|---|---|---|
+| Préparation | `stg_co2mix_tr` | Données en temps réel : conversion des colonnes (toutes importées en texte), renommage, retrait des lignes sans date ou sans consommation, des tests d'import et des doublons |
+| Préparation | `stg_co2mix_h` | Données consolidées : mêmes conversions, retrait des relevés des minutes 15 et 45 (sans consommation) et des doublons |
+| Préparation | `stg_ecowatt_n` | Nouvel indice Écowatt : renommage, retrait des tests d'import, résumé de chaque journée en nombre d'heures par niveau d'alerte |
+| Préparation | `stg_ecowatt_a` | Ancien indice Écowatt : renommage, retrait des lignes sans date et des doublons |
+| Intermédiaire | `int_co2mix` | Réunion des deux sources éCO2mix et passage à une ligne par heure : maximum pour la consommation et le thermique fossile (fioul, charbon et gaz), moyenne pour les autres mesures |
+| Finale | `mart_ecowatt_jour` | Réunion des deux indices Écowatt et repérage des jours d'alerte : au moins 6 régions au niveau 3 pour l'ancien, couleur du jour de niveau 2 ou plus pour le nouveau |
+| Finale | `mart_tension_heure` | Calcul des seuils et repérage des heures en tension |
+| Finale | `mart_comparaison_alerte_tension` | Comparaison entre les tensions mesurées et les alertes Écowatt |
 
 ## Limites
 
