@@ -8,7 +8,7 @@ with source as (
         `DATE` as date_jour,
         couleur_du_jour,
         H0, H1, H2, H3, H4, H5, H6, H7, H8, H9, H10, H11, H12, H13, H14, H15, H16, H17, H18, H19, H20, H21, H22, H23
-    from {{ source('electricite_france', 'raw_ecowatt_n') }}
+    from {{ source('raw', 'raw_ecowatt_n') }}
     where `DATE` is not null
 )
 

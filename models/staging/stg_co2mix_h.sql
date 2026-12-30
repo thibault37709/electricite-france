@@ -4,7 +4,7 @@
 -- minutes 0 et 30 sont gardées. Une seule ligne par relevé (doublons écartés).
 
 with source as (
-    select * from {{ source('electricite_france', 'mix_h') }}
+    select * from {{ source('raw', 'mix_h') }}
 ),
 
 typed as (

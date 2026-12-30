@@ -10,5 +10,5 @@ select distinct
     Matin           as niveau_matin,
     `Après-midi`    as niveau_apres_midi,
     Soir            as niveau_soir
-from {{ source('electricite_france', 'raw_ecowatt_a') }}
+from {{ source('raw', 'raw_ecowatt_a') }}
 where `Date` is not null

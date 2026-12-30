@@ -1,7 +1,8 @@
 version: 2
 
 sources:
-  - name: electricite_france
+  - name: raw
+    schema: electricite_france
     description: Données brutes stockées dans BigQuery
     tables:
       - name: mix_h

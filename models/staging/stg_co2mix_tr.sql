@@ -4,7 +4,7 @@
 -- écartées. En cas de doublon, la ligne où le nucléaire est renseigné est gardée.
 
 with source as (
-    select * from {{ source('electricite_france', 'raw_mix_tr') }}
+    select * from {{ source('raw', 'raw_mix_tr') }}
 ),
 
 typed as (
